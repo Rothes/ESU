@@ -30,7 +30,7 @@ import io.github.rothes.esu.bukkit.util.version.adapter.TickThreadAdapter.Compan
 import io.github.rothes.esu.bukkit.util.version.adapter.nms.entity.EntityHandleGetter
 import io.github.rothes.esu.bukkit.util.version.adapter.nms.entity.EntityLevelGetter
 import io.github.rothes.esu.bukkit.util.version.adapter.nms.entity.EntityValidTester
-import io.github.rothes.esu.bukkit.util.version.adapter.nms.PlayerEntityVisibilityHandler
+import io.github.rothes.esu.bukkit.util.version.adapter.nms.entity.player.PlayerEntityVisibilityHandler
 import io.github.rothes.esu.core.util.extension.math.square
 import io.papermc.paper.event.player.PlayerTrackEntityEvent
 import it.unimi.dsi.fastutil.ints.Int2ReferenceOpenHashMap

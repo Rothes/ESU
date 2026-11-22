@@ -16,14 +16,14 @@
  * License along with ESU. If not, see <https://www.gnu.org/licenses/>.
  */
 
-package io.github.rothes.esu.bukkit.util.version.adapter.nms.v18
+package io.github.rothes.esu.bukkit.util.version.adapter.nms.entity.player.v20
 
 import io.github.rothes.esu.bukkit.util.version.VersionedInstance.versioned
 import io.github.rothes.esu.bukkit.util.version.adapter.nms.entity.EntityHandleGetter
-import io.github.rothes.esu.bukkit.util.version.adapter.nms.PlayerEntityVisibilityHandler
+import io.github.rothes.esu.bukkit.util.version.adapter.nms.entity.player.PlayerEntityVisibilityHandler
 import io.github.rothes.esu.core.util.ReflectionUtils.handle
 import io.github.rothes.esu.core.util.UnsafeUtils.usNullableObjAccessor
-import org.bukkit.craftbukkit.v1_18_R1.entity.CraftPlayer
+import org.bukkit.craftbukkit.v1_20_R1.entity.CraftPlayer
 import org.bukkit.entity.Entity
 import org.bukkit.entity.Player
 import org.bukkit.plugin.Plugin
@@ -32,18 +32,29 @@ import java.util.*
 
 object PlayerEntityVisibilityHandlerImpl : PlayerEntityVisibilityHandler {
 
-    private val hiddenEntities = CraftPlayer::class.java.getDeclaredField("hiddenEntities").usNullableObjAccessor
+    private val hiddenEntities = CraftPlayer::class.java.getDeclaredField("invertedVisibilityEntities").usNullableObjAccessor
     private val pluginWeakReferences = CraftPlayer::class.java.getDeclaredMethod("getPluginWeakReference", Plugin::class.java).handle
     private val entityHandleGetter = versioned<EntityHandleGetter>()
 
     override fun forceShowEntity(player: Player, bukkitEntity: Entity, plugin: Plugin) {
         @Suppress("UNCHECKED_CAST")
         val map = hiddenEntities[player] as MutableMap<UUID, MutableSet<WeakReference<Plugin>>>
-        val uuid = entityHandleGetter.getHandle(bukkitEntity).uuid
-        val set = map[uuid] ?: return
-        val pluginReference = pluginWeakReferences.invokeExact(plugin) as WeakReference<*>
-        if (!set.remove(pluginReference)) return
-        if (set.isEmpty()) map.remove(uuid)
+        val entity = entityHandleGetter.getHandle(bukkitEntity)
+        val uuid = entity.uuid
+        val set = map[uuid]
+        if (entity.visibleByDefault) {
+            set ?: return
+            val pluginReference = pluginWeakReferences.invokeExact(plugin) as WeakReference<*>
+            if (!set.remove(pluginReference)) return
+            if (set.isEmpty()) map.remove(uuid)
+        } else {
+            @Suppress("UNCHECKED_CAST")
+            val pluginReference = pluginWeakReferences.invokeExact(plugin) as WeakReference<Plugin>
+            if (set != null)
+                set.add(pluginReference)
+            else
+                map[uuid] = hashSetOf(pluginReference)
+        }
     }
 
 }
