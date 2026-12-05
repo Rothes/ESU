@@ -367,7 +367,7 @@ object ChunkDataThrottleHandler: CommonFeature<ChunkDataThrottleHandler.HandlerC
                 // Read section data
                 val storage = section.chunkData.storage
                 val data = readBitsData(storage.data, storage.bitsPerEntry)
-                val bits = palette.bits
+                val bits = storage.bitsPerEntry
                 val states: IntArray
                 val blockingArr: ByteArray
                 when (palette) {
@@ -535,7 +535,7 @@ object ChunkDataThrottleHandler: CommonFeature<ChunkDataThrottleHandler.HandlerC
             val bits: Int // The new palette bits.
             val unchangedMapId: Int // The palette id which mapped BlockState is not changed.
             val remappedStateIndex: IntArray // Value is the new index of original palette id.
-            if (sectionData.bits < GlobalPalette.BITS_PER_ENTRY) {
+            if (sectionData.bits <= 8) { // If bits higher than 8, Minecraft uses Configuration.Global
                 // Rebuild palette mapping
                 val frequency = ShortArray(sectionData.states.size)
                 for (i in 0 until SECTION_BLOCKS) {
@@ -586,7 +586,7 @@ object ChunkDataThrottleHandler: CommonFeature<ChunkDataThrottleHandler.HandlerC
                 section.chunkData.palette = ListPalette(bits, remapped)
             } else {
                 // It's a GlobalPalette.
-                bits = GlobalPalette.BITS_PER_ENTRY
+                bits = sectionData.bits
                 remappedStateIndex = ITSELF
                 unchangedMapId = 0
             }
