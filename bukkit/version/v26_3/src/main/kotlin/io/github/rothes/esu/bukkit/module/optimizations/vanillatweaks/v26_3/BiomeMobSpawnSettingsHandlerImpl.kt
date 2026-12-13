@@ -30,4 +30,6 @@ object BiomeMobSpawnSettingsHandlerImpl : BiomeSpawnersFeature.BiomeMobSpawnSett
         return entry.argument as MobSpawnSettings
     }
 
+    // TODO: There's a new mobSpawnCosts in MobSpawnSettings since 26.3
+
 }
