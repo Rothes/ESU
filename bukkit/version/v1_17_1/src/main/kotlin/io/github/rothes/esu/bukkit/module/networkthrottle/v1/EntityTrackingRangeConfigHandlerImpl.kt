@@ -28,9 +28,9 @@ object EntityTrackingRangeConfigHandlerImpl : EntityTrackingRange.EntityTracking
     val EntityTrackingRange.EntityTrackingType.spigotField: String
         get() = when (this) {
             EntityTrackingRange.EntityTrackingType.PLAYER   -> "playerTrackingRange"
-            EntityTrackingRange.EntityTrackingType.ANIMAL  -> "animalTrackingRange"
-            EntityTrackingRange.EntityTrackingType.MONSTER -> "monsterTrackingRange"
-            EntityTrackingRange.EntityTrackingType.MISC    -> "miscTrackingRange"
+            EntityTrackingRange.EntityTrackingType.ANIMAL   -> "animalTrackingRange"
+            EntityTrackingRange.EntityTrackingType.MONSTER  -> "monsterTrackingRange"
+            EntityTrackingRange.EntityTrackingType.MISC     -> "miscTrackingRange"
             EntityTrackingRange.EntityTrackingType.DISPLAY  -> "displayTrackingRange"
             EntityTrackingRange.EntityTrackingType.OTHER    -> "otherTrackingRange"
         }
