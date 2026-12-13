@@ -35,16 +35,18 @@ import net.minecraft.server.level.ChunkMap
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.EntityTypes
+import net.minecraft.world.level.Level
 import org.bukkit.Bukkit
 import org.bukkit.craftbukkit.CraftWorld
 import org.incendo.cloud.annotations.Argument
 import org.incendo.cloud.annotations.Command
 import org.incendo.cloud.annotations.suggestion.Suggestions
-import org.spigotmc.SpigotWorldConfig
+import kotlin.jvm.java
 import org.spigotmc.TrackingRange as SpigotTrackingRange
 
 object EntityTrackingRange : CommonFeature<EntityTrackingRange.FeatureConfig, EntityTrackingRange.FeatureLang>() {
 
+    private val ENTITY_TRACKING_RANGE_HANDLER = versioned<EntityTrackingRangeConfigHandler>()
     private val teAccessor = Entity::class.java.getDeclaredField(if (ServerInfo.mcVersion >= 21) "trackedEntity" else "tracker").usNullableObjAccessor
     private val ctrAccessor = EntityType::class.java.getDeclaredField("clientTrackingRange").usIntAccessor
     private var lastOverride: Map<EntityType<*>, Int>? = null
@@ -68,23 +70,21 @@ object EntityTrackingRange : CommonFeature<EntityTrackingRange.FeatureConfig, En
 
             @Command("esu networkThrottle entityTrackingRange spigotTrackingRange <trackingType>")
             @ShortPerm
-            fun spigotTrackingRangeGet(sender: User, trackingType: SpigotTrackingType) {
+            fun spigotTrackingRangeGet(sender: User, trackingType: EntityTrackingType) {
                 for (level in Bukkit.getWorlds().map { it as CraftWorld }.map { it.handle }) {
-                    val spigotConfig = level.spigotConfig
                     sender.message(lang, { spigotTrackingRange.get },
                         unparsed("type", trackingType.name.lowercase()),
                         unparsed("world", level.world.name),
-                        unparsed("value", trackingType.accessor[spigotConfig])
+                        unparsed("value", ENTITY_TRACKING_RANGE_HANDLER.getEntityTrackingRangeConfigValue(trackingType, level))
                     )
                 }
             }
 
             @Command("esu networkThrottle entityTrackingRange spigotTrackingRange <trackingType> <range>")
             @ShortPerm
-            fun spigotTrackingRangeSet(sender: User, trackingType: SpigotTrackingType, range: Int) {
+            fun spigotTrackingRangeSet(sender: User, trackingType: EntityTrackingType, range: Int) {
                 for (level in Bukkit.getWorlds().map { it as CraftWorld }.map { it.handle }) {
-                    val spigotConfig = level.spigotConfig
-                    trackingType.accessor[spigotConfig] = range
+                    ENTITY_TRACKING_RANGE_HANDLER.setEntityTrackingRangeConfigValue(trackingType, level, range)
                 }
                 sender.message(lang, { spigotTrackingRange.set },
                     unparsed("type", trackingType.name.lowercase()),
@@ -132,17 +132,15 @@ object EntityTrackingRange : CommonFeature<EntityTrackingRange.FeatureConfig, En
         }
     }
 
-    enum class SpigotTrackingType(
-        val field: String
-    ) {
-        PLAYERS("playerTrackingRange"),
-        ANIMALS("animalTrackingRange"),
-        MONSTERS("monsterTrackingRange"),
-        MISC("miscTrackingRange"),
-        DISPLAY("displayTrackingRange"),
-        OTHER("otherTrackingRange");
+    enum class EntityTrackingType {
+        PLAYERS, ANIMALS, MONSTERS, MISC, DISPLAY, OTHER
+    }
 
-        val accessor by lazy { SpigotWorldConfig::class.java.getDeclaredField(field).usIntAccessor }
+    interface EntityTrackingRangeConfigHandler {
+
+        fun getEntityTrackingRangeConfigValue(type: EntityTrackingType, level: Level): Int
+        fun setEntityTrackingRangeConfigValue(type: EntityTrackingType, level: Level, value: Int)
+
     }
 
     data class FeatureConfig(

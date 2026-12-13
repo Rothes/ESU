@@ -18,13 +18,13 @@
 
 package io.github.rothes.esu.bukkit.util
 
+import io.github.rothes.esu.core.util.ReflectionUtils.accessibleGetT
 import io.github.rothes.esu.core.util.extension.ClassUtils
 import io.github.rothes.esu.core.util.version.Version
 import io.github.rothes.esu.core.util.version.drop
 import io.github.rothes.esu.core.util.version.toVersion
 import io.papermc.paper.configuration.GlobalConfiguration
 import org.bukkit.Bukkit
-import org.spigotmc.SpigotConfig
 
 object ServerInfo {
 
@@ -52,7 +52,16 @@ object ServerInfo {
 
     val isProxyMode: Boolean
         get() = try {
-            SpigotConfig.bungee || GlobalConfiguration.get().proxies.velocity.enabled
+            try {
+                // Since Paper 26.4, this is removed
+                val clazz = Class.forName("org.spigotmc.SpigotConfig")
+                val field = clazz.getDeclaredField("bungee")
+                val bungee = field.accessibleGetT<Boolean>(null)
+                println("BUNGEE: $bungee")
+                if (bungee) return true
+            } catch (_: Throwable) {}
+
+            GlobalConfiguration.get().proxies.velocity.enabled || GlobalConfiguration.get().proxies.bungeeCord.enabled
         } catch (_: NoSuchMethodException) {
             false
         } catch (_: NoClassDefFoundError) {
