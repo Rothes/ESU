@@ -52,9 +52,9 @@ import io.github.rothes.esu.bukkit.util.version.VersionedInstance.versioned
 import io.github.rothes.esu.bukkit.util.version.adapter.PlayerAdapter.Companion.chunkSent
 import io.github.rothes.esu.bukkit.util.version.adapter.PlayerAdapter.Companion.connected
 import io.github.rothes.esu.bukkit.util.version.adapter.nms.BlockOccludeTester
-import io.github.rothes.esu.bukkit.util.version.adapter.nms.level.ChunkSender
-import io.github.rothes.esu.bukkit.util.version.adapter.nms.entity.EntityLevelGetter
 import io.github.rothes.esu.bukkit.util.version.adapter.nms.PalettedContainerReader
+import io.github.rothes.esu.bukkit.util.version.adapter.nms.entity.EntityLevelGetter
+import io.github.rothes.esu.bukkit.util.version.adapter.nms.level.ChunkSender
 import io.github.rothes.esu.core.command.annotation.ShortPerm
 import io.github.rothes.esu.core.configuration.LoadedConfiguration
 import io.github.rothes.esu.core.configuration.meta.Comment
@@ -586,6 +586,7 @@ object ChunkDataThrottleHandler: CommonFeature<ChunkDataThrottleHandler.HandlerC
                 section.chunkData.palette = ListPalette(bits, remapped)
             } else {
                 // It's a GlobalPalette.
+                // TODO: After removing the invisible blocks, it may fit in a list/map palette. We cannot lower bits of Global palette due to client uses a fixed globalPaletteBitsInMemory
                 bits = sectionData.bits
                 remappedStateIndex = ITSELF
                 unchangedMapId = 0
