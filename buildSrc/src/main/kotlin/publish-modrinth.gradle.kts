@@ -57,6 +57,7 @@ project.modrinth {
     this.changelog.set(changelog)
     versionType.set(if (isRelease) "release" else "alpha")
     gameVersions = listOf(
+        "26.4",
         "26.3",
         "26.2",
         "26.1", "26.1.1", "26.1.2",
