@@ -27,10 +27,10 @@ object EntityTrackingRangeConfigHandlerImpl : EntityTrackingRange.EntityTracking
 
     val EntityTrackingRange.EntityTrackingType.paperField: String
         get() = when (this) {
-            EntityTrackingRange.EntityTrackingType.PLAYERS  -> "player"
-            EntityTrackingRange.EntityTrackingType.ANIMALS  -> "animal"
-            EntityTrackingRange.EntityTrackingType.MONSTERS -> "monster"
-            EntityTrackingRange.EntityTrackingType.MISC     -> "misc"
+            EntityTrackingRange.EntityTrackingType.PLAYER   -> "player"
+            EntityTrackingRange.EntityTrackingType.ANIMAL  -> "animal"
+            EntityTrackingRange.EntityTrackingType.MONSTER -> "monster"
+            EntityTrackingRange.EntityTrackingType.MISC    -> "misc"
             EntityTrackingRange.EntityTrackingType.DISPLAY  -> "display"
             EntityTrackingRange.EntityTrackingType.OTHER    -> "other"
         }

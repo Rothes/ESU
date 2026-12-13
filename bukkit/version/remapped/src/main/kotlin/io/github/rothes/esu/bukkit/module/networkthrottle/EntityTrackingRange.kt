@@ -133,7 +133,7 @@ object EntityTrackingRange : CommonFeature<EntityTrackingRange.FeatureConfig, En
     }
 
     enum class EntityTrackingType {
-        PLAYERS, ANIMALS, MONSTERS, MISC, DISPLAY, OTHER
+        PLAYER, ANIMAL, MONSTER, MISC, DISPLAY, OTHER
     }
 
     interface EntityTrackingRangeConfigHandler {
