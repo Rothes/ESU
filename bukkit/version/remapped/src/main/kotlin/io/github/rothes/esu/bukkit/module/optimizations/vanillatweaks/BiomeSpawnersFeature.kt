@@ -18,7 +18,6 @@
 
 package io.github.rothes.esu.bukkit.module.optimizations.vanillatweaks
 
-import com.google.common.collect.ImmutableMap
 import io.github.rothes.esu.bukkit.core
 import io.github.rothes.esu.bukkit.util.ServerInfo
 import io.github.rothes.esu.bukkit.util.version.VersionedInstance.versioned
@@ -37,18 +36,16 @@ import io.github.rothes.esu.core.module.Feature.AvailableCheck.Companion.errFail
 import io.github.rothes.esu.core.module.configuration.BaseFeatureConfiguration
 import io.github.rothes.esu.core.user.User
 import io.github.rothes.esu.lib.configurate.yaml.YamlConfigurationLoader
-import net.minecraft.util.random.WeightedList
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.entity.MobCategory
 import net.minecraft.world.level.biome.Biome
-import net.minecraft.world.level.biome.MobSpawnSettings
 import org.incendo.cloud.annotations.Command
-import java.lang.reflect.Field
 
 object BiomeSpawnersFeature: CommonFeature<BiomeSpawnersFeature.FeatureConfig, Unit>() {
 
     private const val DIR_NAME = "biome_spawners"
+    private val BIOME_MOB_SPAWN_SETTINGS_HANDLER by lazy { versioned<BiomeMobSpawnSettingsHandler>() }
 
     private var previousSettingHash: Int = 0
 
@@ -90,16 +87,12 @@ object BiomeSpawnersFeature: CommonFeature<BiomeSpawnersFeature.FeatureConfig, U
     private fun applySettings() {
         val settings = loadSettings()
         if (settings.hashCode() == previousSettingHash) return
-        val spawnersField = spawnersField
-        val converter = versioned<WeightedSpawnerDataConverter>()
         for ((biome, settings) in settings) {
-            spawnersField[biome.mobSettings] = ImmutableMap.copyOf(
-                buildMap {
-                    for ((category, list) in settings.spawners) {
-                        put(category, converter.toWeightedList(list))
-                    }
+            BIOME_MOB_SPAWN_SETTINGS_HANDLER.setMobSpawnsByCategory(biome, buildMap {
+                for ((category, list) in settings.spawners) {
+                    put(category, list)
                 }
-            )
+            })
         }
         previousSettingHash = settings.hashCode()
     }
@@ -124,10 +117,7 @@ object BiomeSpawnersFeature: CommonFeature<BiomeSpawnersFeature.FeatureConfig, U
     }
 
     private fun dumpSettings(biome: Biome) {
-        @Suppress("UNCHECKED_CAST")
-        val map = spawnersField[biome.mobSettings] as Map<MobCategory, WeightedList<MobSpawnSettings.SpawnerData>>
-        val converter = versioned<WeightedSpawnerDataConverter>()
-        val data = BiomeSettings(map.mapValues { converter.fromWeightedList(it.value) })
+        val data = BiomeSettings(BIOME_MOB_SPAWN_SETTINGS_HANDLER.getMobSpawnsByCategory(biome))
         val key = getBiomeKey(biome)
         val path = module.moduleFolder.resolve(DIR_NAME).resolve("$key.yml")
         val conf = ConfigLoader.loadConfiguration(path, ConfigLoader.LoaderSettings(yamlLoader = yamlLoader))
@@ -151,28 +141,27 @@ object BiomeSpawnersFeature: CommonFeature<BiomeSpawnersFeature.FeatureConfig, U
             }
         }
 
-    private val spawnersField: Field
-        get() {
-            return MobSpawnSettings::class.java.getDeclaredField("spawners").also { it.isAccessible = true }
-        }
 
-    data class BiomeSettings(
-        val spawners: Map<MobCategory, List<WeightedSpawnerData>> = mapOf(),
-    ) {
-        data class WeightedSpawnerData(
-            val entityType: EntityType<*> = EntityTypes.PIG,
-            val minCount: Int = 1,
-            val maxCount: Int = 1,
-            val weight: Int = 1,
-        )
+    interface BiomeMobSpawnSettingsHandler {
+        fun getMobSpawnsByCategory(biome: Biome): Map<MobCategory, List<WeightedSpawnerData>>
+        fun setMobSpawnsByCategory(biome: Biome, map: Map<MobCategory, List<WeightedSpawnerData>>)
     }
 
     interface WeightedSpawnerDataConverter {
-
-        fun fromWeightedList(weightedList: Any) : List<BiomeSettings.WeightedSpawnerData>
-        fun toWeightedList(list: List<BiomeSettings.WeightedSpawnerData>) : Any
-
+        fun fromWeightedList(weightedList: Any) : List<WeightedSpawnerData>
+        fun toWeightedList(list: List<WeightedSpawnerData>) : Any
     }
+
+    data class WeightedSpawnerData(
+        val entityType: EntityType<*> = EntityTypes.PIG,
+        val minCount: Int = 1,
+        val maxCount: Int = 1,
+        val weight: Int = 1,
+    )
+
+    data class BiomeSettings(
+        val spawners: Map<MobCategory, List<WeightedSpawnerData>> = mapOf(),
+    )
 
     @Comment("""
         Modify natural spawners of the biome. Use command /esu optimizations biomeSpawners export <biome>

@@ -21,20 +21,21 @@ package io.github.rothes.esu.bukkit.module.optimizations.vanillatweaks.v1
 import io.github.rothes.esu.bukkit.module.optimizations.vanillatweaks.BiomeSpawnersFeature
 import net.minecraft.util.random.WeightedRandomList
 import net.minecraft.world.level.biome.MobSpawnSettings
+import kotlin.collections.map
 
 object WeightedSpawnerDataConverterImpl: BiomeSpawnersFeature.WeightedSpawnerDataConverter {
 
-    override fun fromWeightedList(weightedList: Any): List<BiomeSpawnersFeature.BiomeSettings.WeightedSpawnerData> {
+    override fun fromWeightedList(weightedList: Any): List<BiomeSpawnersFeature.WeightedSpawnerData> {
         @Suppress("UNCHECKED_CAST")
         weightedList as WeightedRandomList<MobSpawnSettings.SpawnerData>
         return weightedList.unwrap().map {
-            BiomeSpawnersFeature.BiomeSettings.WeightedSpawnerData(
+            BiomeSpawnersFeature.WeightedSpawnerData(
                 it.type, it.minCount, it.minCount, it.weight.asInt()
             )
         }
     }
 
-    override fun toWeightedList(list: List<BiomeSpawnersFeature.BiomeSettings.WeightedSpawnerData>): Any {
+    override fun toWeightedList(list: List<BiomeSpawnersFeature.WeightedSpawnerData>): Any {
         return WeightedRandomList.create(
             list.map {
                 MobSpawnSettings.SpawnerData(

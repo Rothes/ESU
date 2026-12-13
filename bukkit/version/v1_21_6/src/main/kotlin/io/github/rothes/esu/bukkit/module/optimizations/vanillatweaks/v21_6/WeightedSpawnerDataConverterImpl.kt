@@ -25,17 +25,17 @@ import net.minecraft.world.level.biome.MobSpawnSettings
 
 object WeightedSpawnerDataConverterImpl: BiomeSpawnersFeature.WeightedSpawnerDataConverter {
 
-    override fun fromWeightedList(weightedList: Any): List<BiomeSpawnersFeature.BiomeSettings.WeightedSpawnerData> {
+    override fun fromWeightedList(weightedList: Any): List<BiomeSpawnersFeature.WeightedSpawnerData> {
         @Suppress("UNCHECKED_CAST")
         weightedList as WeightedList<MobSpawnSettings.SpawnerData>
         return weightedList.unwrap().map {
-            BiomeSpawnersFeature.BiomeSettings.WeightedSpawnerData(
+            BiomeSpawnersFeature.WeightedSpawnerData(
                 it.value.type, it.value.minCount, it.value.maxCount, it.weight
             )
         }
     }
 
-    override fun toWeightedList(list: List<BiomeSpawnersFeature.BiomeSettings.WeightedSpawnerData>): Any {
+    override fun toWeightedList(list: List<BiomeSpawnersFeature.WeightedSpawnerData>): Any {
         return WeightedList.of(
             list.map {
                 Weighted(MobSpawnSettings.SpawnerData(it.entityType, it.minCount, it.maxCount), it.weight)
