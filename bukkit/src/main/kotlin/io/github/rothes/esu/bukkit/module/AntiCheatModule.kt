@@ -20,7 +20,6 @@ package io.github.rothes.esu.bukkit.module
 
 import io.github.rothes.esu.bukkit.module.anticheat.MovementCheats
 import io.github.rothes.esu.bukkit.module.anticheat.PrePacketEventManager
-import io.github.rothes.esu.bukkit.module.anticheat.TransactionCheats
 import io.github.rothes.esu.bukkit.util.ServerInfo
 import io.github.rothes.esu.core.module.configuration.BaseModuleConfiguration
 
@@ -28,7 +27,6 @@ object AntiCheatModule : BukkitModule<BaseModuleConfiguration, Unit>() {
 
     init {
         registerFeature(MovementCheats)
-        registerFeature(TransactionCheats)
     }
 
     override fun onEnable() {
