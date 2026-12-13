@@ -57,11 +57,10 @@ object ServerInfo {
                 val clazz = Class.forName("org.spigotmc.SpigotConfig")
                 val field = clazz.getDeclaredField("bungee")
                 val bungee = field.accessibleGetT<Boolean>(null)
-                println("BUNGEE: $bungee")
                 if (bungee) return true
             } catch (_: Throwable) {}
 
-            GlobalConfiguration.get().proxies.velocity.enabled || GlobalConfiguration.get().proxies.bungeeCord.enabled
+            isPaper && (GlobalConfiguration.get().proxies.velocity.enabled || (mcVersion >= "26.4" && GlobalConfiguration.get().proxies.bungeeCord.enabled))
         } catch (_: NoSuchMethodException) {
             false
         } catch (_: NoClassDefFoundError) {
