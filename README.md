@@ -50,7 +50,9 @@ dependencies {
 
 ## 🤝 Contributing
 
-ESU is licensed under [GNU Lesser General Public License v3](https://www.gnu.org/licenses/lgpl-3.0.en.html).
+ESU is licensed under [GNU General Public License v3](https://www.gnu.org/licenses/gpl-3.0.html)
+ or [GNU Lesser General Public License v3](https://www.gnu.org/licenses/lgpl-3.0.en.html)
+ depending on copyleft of dependencies.
 
 Pull requests are welcome! If you would like to contribute to this project, please feel free to do that. \
 We would communicate with you proactively to ensure your pull request meets the project standards!

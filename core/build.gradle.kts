@@ -1,3 +1,7 @@
+projectLicense {
+    license = Project_license_applier_gradle.LicenseType.LGPL
+}
+
 repositories {
     mavenLocal()
     mavenCentral()

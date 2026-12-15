@@ -23,6 +23,7 @@ plugins {
     java
     signing
     `maven-publish`
+    id("project-license-applier")
     id("com.gradleup.shadow")
 }
 
@@ -91,8 +92,17 @@ project.afterEvaluate {
 
                     licenses {
                         license {
-                            name.set("GNU Lesser General Public License v3.0")
-                            url.set("https://www.gnu.org/licenses/lgpl-3.0.html")
+                            val license = project.extensions.getByType<ProjectLicenseExtension>().license.orNull ?: LicenseType.GPL
+                            when (license) {
+                                LicenseType.LGPL -> {
+                                    name.set("GNU Lesser General Public License v3.0")
+                                    url.set("https://www.gnu.org/licenses/lgpl-3.0.html")
+                                }
+                                LicenseType.GPL  -> {
+                                    name.set("GNU General Public License v3.0")
+                                    url.set("https://www.gnu.org/licenses/gpl-3.0.html")
+                                }
+                            }
                             distribution.set("repo")
                         }
                     }
