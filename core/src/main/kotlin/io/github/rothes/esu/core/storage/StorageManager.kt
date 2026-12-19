@@ -73,7 +73,7 @@ object StorageManager {
     object UsersTable : Table("users") {
         val dbId = integer("id").autoIncrement()
         val uuid = javaUUID("uuid").uniqueIndex("uk_uuid")
-        val name = varchar("name", 16, "utf8mb3_general_ci").nullable().uniqueIndex("uk_name")
+        val name = varchar("name", 16, "utf8mb3_bin").nullable().uniqueIndex("uk_name")
         val language = varchar("language", 12, "utf8mb3_general_ci").nullable()
         val colorScheme = varchar("color_scheme", 32, "utf8mb3_general_ci").nullable()
 
@@ -107,6 +107,8 @@ object StorageManager {
                 exec("ALTER TABLE `$tableName` DROP INDEX `users_name_unique`")
                 exec("ALTER TABLE `$tableName` ADD UNIQUE INDEX `uk_uuid` (uuid)")
                 exec("ALTER TABLE `$tableName` ADD UNIQUE INDEX `uk_name` (name)")
+            }, {
+                exec("ALTER TABLE `$tableName` MODIFY COLUMN `name` VARCHAR(16) COLLATE utf8mb3_bin")
             })
             // </editor-fold>
             SchemaUtils.create(UsersTable)
