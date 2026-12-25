@@ -96,10 +96,10 @@ object ChatAntiSpamModule: BukkitModule<ChatAntiSpamModule.ModuleConfig, ChatAnt
                         fun kotlin.time.Duration.str(): String {
                             return toComponents { d, h, m, s, ns ->
                                 buildString {
-                                    if (d > 0) append(d, 'd')
-                                    if (h > 0) append(h, 'h')
-                                    if (m > 0) append(m, 'm')
-                                    if (s > 0) append(s, 's')
+                                    if (d != 0L) append(d, 'd')
+                                    if (h != 0) append(h, 'h')
+                                    if (m != 0) append(m, 'm')
+                                    if (s != 0) append(s, 's')
                                     if (isEmpty()) append(ns / 1_000_000, "ms")
                                 }
                             }
