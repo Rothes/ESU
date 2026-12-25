@@ -108,7 +108,7 @@ object ChatAntiSpamModule: BukkitModule<ChatAntiSpamModule.ModuleConfig, ChatAnt
                         append("muteMultiplier=", spamData.muteMultiplier(), "; ")
                         append("muteUntil=", muteUntil, '\n')
                         append("records=", spamData.records().map { "${it.message} (${it.time.dur()})" }, '\n')
-                        append("scores=", scores.map { "(t=${it.type}, s=${it.score}, t=${it.time.dur()})" }, "; ")
+                        append("scores=", scores.map { "(k=${it.type}, s=${it.score}, t=${it.time.dur()})" }, "; ")
                         append("whisperTargets=", spamData.whisperTargets().map { "${it.player} (${it.lastTime.dur()})" }, "; ")
                         append("requests=", requests.map { it.dur() }, "; ")
                         append("filtered=", filtered.map { it.dur() })
