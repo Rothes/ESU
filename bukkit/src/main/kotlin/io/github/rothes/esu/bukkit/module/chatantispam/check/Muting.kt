@@ -31,9 +31,10 @@ object Muting: Check("muting") {
         if (!request.context.createdByOwn) {
             return CheckResult()
         }
-        if (request.spamData.muteUntil > request.sendTime) {
+        val muteUntil = request.spamData.muteUntil()
+        if (muteUntil > request.sendTime) {
             notifyBlocked(request.user,
-                duration((request.spamData.muteUntil - request.sendTime).milliseconds, request.user)
+                duration((muteUntil - request.sendTime).milliseconds, request.user)
             )
             return CheckResult(block = true, score = -1.0)
         }

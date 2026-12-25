@@ -197,7 +197,7 @@ object CasDataManager {
         if (!userDirty.remove(where.dbId)) return
         val holder = lock.read { latest(cacheById[where.dbId], cacheByIp[where.addr]) } ?: return
         val spamData = holder.spamData
-        val lastAccessValue = kotlin.math.max(spamData.lastAccess, spamData.muteUntil).localDateTime
+        val lastAccessValue = kotlin.math.max(spamData.lastAccess, spamData.muteUntil()).localDateTime
         with(ChatSpamTable) {
             transaction(database) {
                 val inserted = insertIgnore {

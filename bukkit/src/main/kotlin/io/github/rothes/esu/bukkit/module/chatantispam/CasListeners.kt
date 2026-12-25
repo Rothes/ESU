@@ -51,7 +51,6 @@ import org.bukkit.event.Listener
 import org.bukkit.event.entity.PlayerDeathEvent
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerQuitEvent
-import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.math.min
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -116,7 +115,6 @@ object CasListeners: Listener {
         }
     }
 
-    @OptIn(ExperimentalAtomicApi::class)
     private fun checkBlocked(player: Player, message: String, messageContext: MessageContext): Boolean {
         val user = player.user
         if (user.hasPerm("bypass")) {
@@ -126,7 +124,7 @@ object CasListeners: Listener {
         val afkTime = now - CoreModule.providers.genericActiveTime[player]
         val holder = user.spamDataHolder(now)
         val spamData = holder.spamData.purge(afkTime)
-        spamData.requests.sizedAdd(config.expireSize.chatRequest, now)
+        spamData.addRequest(now)
 
         val spamCheck = config.spamCheck.getOrDefault(messageContext.type) ?: return false
         val request = MessageRequest(player, messageContext, spamCheck, spamData, now, afkTime, message)
@@ -164,7 +162,7 @@ object CasListeners: Listener {
             // A lucky player can get muted in check and in this! This is intentional.
             var remainScore = scoreValue
             if (mergeScoreValue) {
-                spamData.scores.lastOrNull()?.let {
+                spamData.scores().lastOrNull()?.let {
                     if (it.type == scoreBy) {
                         val toAdd = min(1.0 - it.score, remainScore)
                         it.score += toAdd
@@ -178,11 +176,12 @@ object CasListeners: Listener {
                 }
             }
             if (remainScore >= 0) {
-                spamData.scores.sizedAdd(config.expireSize.score, SpamData.SpamScore(scoreBy, remainScore, now))
+                // Add score, and fetch new scores list below.
+                spamData.addScore(SpamData.SpamScore(scoreBy, remainScore, now))
             }
             val spamScoreConfig = config.muteHandler.spamScore
             if (spamScoreConfig.muteOnAverageScore > 0) {
-                val scores = spamData.scores.takeLast(spamScoreConfig.calculateSize)
+                val scores = spamData.scores().takeLast(spamScoreConfig.calculateSize)
                 val sum = scores.sumOf { it.score }
                 val max = spamScoreConfig.muteOnAverageScore * spamScoreConfig.calculateSize
                 if (sum >= max) {
@@ -212,15 +211,10 @@ object CasListeners: Listener {
             }
         }
         if (!blockValue) {
-            if (config.consecutiveUnfilteredThreshold > 0 && spamData.filtered.isNotEmpty()) {
-                if (spamData.consecutiveUnfiltered.addAndFetch(1) >= config.consecutiveUnfilteredThreshold) {
-                    spamData.filtered.removeFirst()
-                    spamData.consecutiveUnfiltered.store(0)
-                }
-            }
-            spamData.records.sizedAdd(config.expireSize.messageRecord, SpamData.MessageRecord(request.message, now))
+            spamData.onUnfiltered()
+            spamData.addRecord(SpamData.MessageRecord(request.message, now))
         } else {
-            spamData.consecutiveUnfiltered.store(0)
+            spamData.onFiltered()
         }
         CasDataManager.markDirty(user)
         if (muted)
@@ -243,8 +237,8 @@ object CasListeners: Listener {
         }
         spamData.purge(request.afkTime)
         val now = System.currentTimeMillis()
-        spamData.filtered.sizedAdd(config.expireSize.filtered, now)
-        if (spamData.filtered.size >= config.muteHandler.muteOnFilteredSize) {
+        spamData.addFiltered(now)
+        if (spamData.filteredSize() >= config.muteHandler.muteOnFilteredSize) {
             handleMuted(player, spamData)
         }
     }
@@ -255,24 +249,9 @@ object CasListeners: Listener {
             it.message(lang, { this.notify.muted },
                 player(player), it.msgPrefix,
                 duration(duration.milliseconds, it),
-                unparsed("multiplier", String.format("%.1f", spamData.muteMultiplier)),
+                unparsed("multiplier", String.format("%.1f", spamData.muteMultiplier())),
             )
         }
-    }
-
-    fun <T> ArrayDeque<T>.sizedAdd(fullOn: Int, obj: T): ArrayDeque<T> {
-        synchronized(this) {
-            dropIfFull(fullOn)
-            add(obj)
-        }
-        return this
-    }
-
-    private fun <T> ArrayDeque<T>.dropIfFull(fullOn: Int): ArrayDeque<T> {
-        if (size == fullOn) {
-            this.removeFirst()
-        }
-        return this
     }
 
     @EventHandler

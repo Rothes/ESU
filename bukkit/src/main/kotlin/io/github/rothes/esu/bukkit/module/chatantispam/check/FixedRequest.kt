@@ -35,14 +35,15 @@ object FixedRequest: Check("fixed-request") {
         val check = request.spamCheck.fixedRequestMute
         if (check.enabled) {
             val spamData = request.spamData
+            val requests = spamData.requests()
             check.conditions.forEach { condition ->
                 val samples = condition.samples
                 val interval = condition.minRequestInterval
                 val drift = condition.drift
 
-                if (spamData.requests.size >= samples && samples >= 3) {
+                if (requests.size >= samples && samples >= 3) {
                     var time = request.sendTime
-                    val req = spamData.requests.takeLast(samples).reversed().drop(1).map { send ->
+                    val req = requests.takeLast(samples).reversed().drop(1).map { send ->
                         (time - send).also { time = send }
                     }
                     val avg = req.average()

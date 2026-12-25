@@ -88,6 +88,10 @@ object ChatAntiSpamModule: BukkitModule<ChatAntiSpamModule.ModuleConfig, ChatAnt
                     sender.message(lang, { command.data.noData }, user(playerUser), sender.msgPrefix)
                 } else {
                     val now = System.currentTimeMillis()
+                    val muteUntil = spamData.muteUntil()
+                    val scores = spamData.scores()
+                    val requests = spamData.requests()
+                    val filtered = spamData.filtered()
                     val debugString = buildString {
                         fun Long.dur(): String {
                             return (now - this).milliseconds.toComponents { d, h, m, s, ns ->
@@ -100,28 +104,25 @@ object ChatAntiSpamModule: BukkitModule<ChatAntiSpamModule.ModuleConfig, ChatAnt
                                 }
                             }
                         }
-                        with(spamData) {
-                            append("muteMultiplier=", muteMultiplier, "; ")
-                            append("muteUntil=", muteUntil.dur(), '\n')
-                            append("records=", records.map { "${it.message} (${it.time.dur()})" }, '\n')
-                            append("scores=", scores.map { "(t=${it.type}, s=${it.score}, t=${it.time.dur()})" }, "; ")
-                            append("whisperTargets=", whisperTargets.map { "${it.player} (${it.lastTime.dur()})" }, "; ")
-                            append("requests=", requests.map { it.dur() }, "; ")
-                            append("filtered=", filtered.map { it.dur() })
-                        }
+                        append("muteMultiplier=", spamData.muteMultiplier(), "; ")
+                        append("muteUntil=", muteUntil.dur(), '\n')
+                        append("records=", spamData.records().map { "${it.message} (${it.time.dur()})" }, '\n')
+                        append("scores=", scores.map { "(t=${it.type}, s=${it.score}, t=${it.time.dur()})" }, "; ")
+                        append("whisperTargets=", spamData.whisperTargets().map { "${it.player} (${it.lastTime.dur()})" }, "; ")
+                        append("requests=", requests.map { it.dur() }, "; ")
+                        append("filtered=", filtered.map { it.dur() })
                     }
                     sender.message(lang, { command.data.data },
                         user(playerUser),
                         sender.msgPrefix,
                         unparsed("debug-data", debugString),
-                        unparsed("filtered-size", spamData.filtered.size),
-                        unparsed("requested-size", spamData.requests.size),
-                        unparsed("requested-size", spamData.requests.size),
-                        unparsed("spam-score", spamData.scores.takeLast(config.muteHandler.spamScore.calculateSize)
+                        unparsed("requested-size", requests.size),
+                        unparsed("filtered-size", filtered.size),
+                        unparsed("spam-score", scores.takeLast(config.muteHandler.spamScore.calculateSize)
                             .sumOf { it.score } / config.muteHandler.spamScore.calculateSize),
                         parsed("mute-duration",
-                            if (spamData.muteUntil > System.currentTimeMillis())
-                                (spamData.muteUntil - System.currentTimeMillis()).milliseconds
+                            if (muteUntil > System.currentTimeMillis())
+                                (muteUntil - System.currentTimeMillis()).milliseconds
                             else
                                 sender.lang(lang) { command.data.notMuted }
                         )

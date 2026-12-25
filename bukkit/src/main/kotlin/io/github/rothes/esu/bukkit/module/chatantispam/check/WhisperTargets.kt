@@ -18,7 +18,6 @@
 
 package io.github.rothes.esu.bukkit.module.chatantispam.check
 
-import io.github.rothes.esu.bukkit.module.chatantispam.CasListeners.sizedAdd
 import io.github.rothes.esu.bukkit.module.chatantispam.message.MessageRequest
 import io.github.rothes.esu.bukkit.module.chatantispam.message.meta.WhisperMessage
 import io.github.rothes.esu.bukkit.module.chatantispam.user.SpamData
@@ -39,25 +38,27 @@ object WhisperTargets: Check("whisper-targets") {
         val time = request.sendTime
 
         val receiver = messageMeta.receiver
-        val index = spamData.whisperTargets.indexOfFirst { it.player == receiver }
+        val whisperTargets = spamData.whisperTargets()
+        val index = whisperTargets.indexOfFirst { it.player == receiver }
         if (index != -1) {
-            if (conf.safeTargets > index && spamData.whisperTargets.size <= conf.safeTargetsMax) {
-                spamData.whisperTargets[index].lastTime = time
+            if (conf.safeTargets > index && whisperTargets.size <= conf.safeTargetsMax) {
+                whisperTargets[index].lastTime = time
                 return CheckResult(endChecks = true, score = -1.0)
-            } else if (spamData.muteUntil <= time) {
+            } else if (spamData.muteUntil() <= time) {
                 // Not muted
                 if (index >= conf.maxTargets) {
                     notifyBlocked(request.user)
                     return CheckResult("wide msg", 0.25)
                 }
-                spamData.whisperTargets[index].lastTime = time
+                whisperTargets[index].lastTime = time
             }
         } else {
-            spamData.whisperTargets.sizedAdd(config.expireSize.whisperTarget, SpamData.WhisperTarget(receiver, time))
-            if (conf.safeTargets > spamData.whisperTargets.size + 1) {
+            spamData.addWhisperTarget(SpamData.WhisperTarget(receiver, time))
+            val size = spamData.whisperTargetsSize()
+            if (conf.safeTargets > size + 1) {
                 return CheckResult(endChecks = true, score = -1.0)
-            } else if (spamData.muteUntil <= time) {
-                if (spamData.whisperTargets.size >= conf.maxTargets) {
+            } else if (spamData.muteUntil() <= time) {
+                if (size >= conf.maxTargets) {
                     notifyBlocked(request.user)
                     return CheckResult("wide msg", 0.25)
                 }

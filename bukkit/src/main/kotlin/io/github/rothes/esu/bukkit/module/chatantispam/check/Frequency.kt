@@ -30,7 +30,8 @@ object Frequency: Check("frequency") {
         val spamData = request.spamData
         val time = request.sendTime
         with(request.spamCheck.frequency) {
-            spamData.records.lastOrNull()?.let {
+            val records = spamData.records()
+            records.lastOrNull()?.let {
                 if (minimalInterval >= time - it.time) {
                     val notify = request.context.createdByOwn
                     if (notify)
@@ -39,8 +40,8 @@ object Frequency: Check("frequency") {
                             addFilter = notify)
                 }
             }
-            val times = spamData.records.reversed().indexOfFirst { time - it.time > maxMessagesPer }.let {
-                if (it == -1) spamData.records.size else it
+            val times = records.reversed().indexOfFirst { time - it.time > maxMessagesPer }.let {
+                if (it == -1) records.size else it
             }
             if (maxMessages in 1..times) {
                 val notify = request.context.createdByOwn
