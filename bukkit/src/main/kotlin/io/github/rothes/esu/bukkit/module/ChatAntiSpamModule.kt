@@ -93,8 +93,8 @@ object ChatAntiSpamModule: BukkitModule<ChatAntiSpamModule.ModuleConfig, ChatAnt
                     val requests = spamData.requests()
                     val filtered = spamData.filtered()
                     val debugString = buildString {
-                        fun Long.dur(): String {
-                            return (now - this).milliseconds.toComponents { d, h, m, s, ns ->
+                        fun kotlin.time.Duration.str(): String {
+                            return toComponents { d, h, m, s, ns ->
                                 buildString {
                                     if (d > 0) append(d, 'd')
                                     if (h > 0) append(h, 'h')
@@ -104,8 +104,9 @@ object ChatAntiSpamModule: BukkitModule<ChatAntiSpamModule.ModuleConfig, ChatAnt
                                 }
                             }
                         }
+                        fun Long.dur(): String = (now - this).milliseconds.str()
                         append("muteMultiplier=", spamData.muteMultiplier(), "; ")
-                        append("muteUntil=", muteUntil.dur(), '\n')
+                        append("muteUntil=", muteUntil, '\n')
                         append("records=", spamData.records().map { "${it.message} (${it.time.dur()})" }, '\n')
                         append("scores=", scores.map { "(t=${it.type}, s=${it.score}, t=${it.time.dur()})" }, "; ")
                         append("whisperTargets=", spamData.whisperTargets().map { "${it.player} (${it.lastTime.dur()})" }, "; ")
