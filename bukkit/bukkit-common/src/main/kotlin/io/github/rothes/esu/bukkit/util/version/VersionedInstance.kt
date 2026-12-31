@@ -53,6 +53,7 @@ object VersionedInstance {
                     if (split.size == 2) {
                         when (split[1]) {
                             "paper" -> if (!ServerInfo.isPaper) return@mapNotNull null
+                            "folia" -> if (!ServerInfo.isFolia) return@mapNotNull null
                         }
                     }
                     it to split[0].replace('_', '.').toVersion()
