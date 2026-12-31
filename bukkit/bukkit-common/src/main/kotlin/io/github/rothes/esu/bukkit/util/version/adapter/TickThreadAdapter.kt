@@ -19,14 +19,13 @@
 package io.github.rothes.esu.bukkit.util.version.adapter
 
 import io.github.rothes.esu.bukkit.util.version.VersionedInstance.versioned
-import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.entity.Entity
 
 interface TickThreadAdapter {
 
-    fun isOwnedByCurrentRegion(entity: Entity): Boolean = Bukkit.isPrimaryThread()
-    fun isOwnedByCurrentRegion(location: Location): Boolean = Bukkit.isPrimaryThread()
+    fun isOwnedByCurrentRegion(entity: Entity): Boolean
+    fun isOwnedByCurrentRegion(location: Location): Boolean
 
     fun getAliveRegionThreads(): List<Thread>
 
