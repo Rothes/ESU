@@ -36,6 +36,12 @@ object CoordinateUtils {
     val Long.chunkPos
         get() = ChunkPos(chunkX, chunkZ)
 
+    @JvmStatic fun getChunkKeyByBlockPos(x: Int, z: Int): Long {
+        return getChunkKey(x shr 4, z shr 4)
+    }
+    val Block.chunkKey: Long
+        @JvmStatic inline get() = getChunkKeyByBlockPos(x, z)
+
     @JvmStatic fun getBlockKeyInChunk(x: Int, y: Int, z: Int): Int {
         return (x and 0xf) or (z and 0xf shl 4) or (y shl 8)
     }
