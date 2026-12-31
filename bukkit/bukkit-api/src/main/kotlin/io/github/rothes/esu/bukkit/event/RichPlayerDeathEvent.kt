@@ -23,6 +23,7 @@ import io.github.rothes.esu.bukkit.user.ConsoleUser
 import io.github.rothes.esu.core.user.User
 import io.github.rothes.esu.core.util.AdventureConverter.esu
 import io.github.rothes.esu.lib.adventure.text.Component
+import org.bukkit.Bukkit
 import org.bukkit.event.HandlerList
 import org.bukkit.event.entity.PlayerDeathEvent
 
@@ -46,10 +47,10 @@ class RichPlayerDeathEvent(
         }
     }
 
-    override fun callEvent(): Boolean {
-        val sp = super.callEvent()
-        if (sp) finalizeCall()
-        return sp
+    fun fireEvent(): Boolean {
+        Bukkit.getPluginManager().callEvent(this)
+        if (!isCancelled) finalizeCall()
+        return !isCancelled
     }
 
     private fun finalizeCall() {

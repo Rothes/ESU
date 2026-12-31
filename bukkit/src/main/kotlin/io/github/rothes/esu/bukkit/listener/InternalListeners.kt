@@ -75,7 +75,7 @@ internal object InternalListeners : Listener {
     /* Rich message events */
     @EventHandler(priority = EventPriority.HIGHEST)
     fun onPlayerDeath(event: PlayerDeathEvent) {
-        RichPlayerDeathEvent(event).callEvent()
+        RichPlayerDeathEvent(event).fireEvent()
     }
 
     /* Esu nested events processing */
