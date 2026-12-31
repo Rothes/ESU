@@ -193,7 +193,13 @@ object MappingsLoader {
                         EsuBootstrap.instance.info("Failed to download, retrying: $e")
                         trys++
                     } else {
-                        throw IOException("Failed to download ${it.second} to $file", e)
+                        if (file.exists()) {
+                            EsuBootstrap.instance.warn("Failed to download ${it.second} to $file: $e")
+                            EsuBootstrap.instance.warn("Since $file exists, we will skip it. Delete it to redownload.")
+                            break
+                        } else {
+                            throw IOException("Failed to download ${it.second} to $file", e)
+                        }
                     }
                 }
             }
