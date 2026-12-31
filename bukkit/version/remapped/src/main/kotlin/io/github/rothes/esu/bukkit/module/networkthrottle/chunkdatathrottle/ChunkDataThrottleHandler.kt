@@ -767,7 +767,7 @@ object ChunkDataThrottleHandler: CommonFeature<ChunkDataThrottleHandler.HandlerC
 
         val invisible = playerChunk.invisible
         val updates = blocks.filter { blockPos ->
-            val bid = CoordinateUtils.getBlockChunkKey(blockPos.x, blockPos.y - minHeight, blockPos.z)
+            val bid = CoordinateUtils.getBlockKeyInChunk(blockPos.x, blockPos.y - minHeight, blockPos.z)
             invisible.safeGet(bid).also { if (it) invisible[bid] = false }
         }
         if (updates.isEmpty()) return
