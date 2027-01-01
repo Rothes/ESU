@@ -8,7 +8,7 @@ For end users, please learn more and download at [**Modrinth** page](https://mod
 
 This project uses the following core dependencies to facilitate development. Thanks a lot!
 - [Cloud-minecraft](https://github.com/Incendo/cloud-minecraft): Command framework.
-- [Adventure](https://github.com/KyoriPowered/adventure): User interface library.
+- [Adventure](https://github.com/PaperMC/adventure): User interface library.
 - [Configurate](https://github.com/SpongePowered/Configurate): Configuration library.
 - [Exposed](https://www.jetbrains.com/exposed/): Kotlin SQL library.
 - [AutoRenamingTool](https://projects.neoforged.net/neoforged/autorenamingtool): Jar Remapper. For adaptive NMS support.
